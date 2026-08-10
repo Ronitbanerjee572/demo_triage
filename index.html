@@ -46,62 +46,27 @@
       transition: background 0.2s; 
     }
     button:hover { background: #cccccc; }
-    button:disabled { background: #555; color: #888; cursor: not-allowed; }
   </style>
 </head>
 <body>
 
-  <form id="demoForm">
+  <!-- The hidden iframe that catches the webhook response silently -->
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="if(submitted) { document.getElementById('statusMsg').style.display='block'; document.getElementById('demoForm').reset(); }"></iframe>
+
+  <!-- The standard HTML form pointing directly to Appse and targeting the iframe -->
+  <form id="demoForm" action="https://webhook.appse.ai/webhooks/test/7fbf8d6c-28fd-4cd9-a9a5-9c42337dfea6" method="POST" target="hidden_iframe" onsubmit="submitted=true;">
     <h2>Book a Demo</h2>
-    <input type="text" id="name" placeholder="Full Name" required>
-    <input type="email" id="email" placeholder="Work Email" required>
-    <input type="text" id="domain" placeholder="Company Website (e.g., acme.com)" required>
-    <textarea id="message" rows="4" placeholder="How can we help?" required></textarea>
-    <button type="submit" id="submitBtn">Request Demo</button>
-    <p id="statusMsg" style="display:none; text-align:center; margin:0;"></p>
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Work Email" required>
+    <input type="text" name="domain" placeholder="Company Website" required>
+    <textarea name="message" rows="4" placeholder="How can we help?" required></textarea>
+    <button type="submit">Request Demo</button>
+    <p id="statusMsg" style="display:none; text-align:center; margin-top:15px; color:#4caf50;">Request received! We'll be in touch shortly.</p>
   </form>
 
   <script>
-    document.getElementById('demoForm').addEventListener('submit', async function(e) {
-  e.preventDefault(); 
-  
-  const btn = document.getElementById('submitBtn');
-  const msg = document.getElementById('statusMsg');
-  
-  btn.innerText = 'Sending...';
-  btn.disabled = true;
-
-  // Use URLSearchParams to avoid preflight JSON CORS checks
-  const payload = new URLSearchParams();
-  payload.append('name', document.getElementById('name').value);
-  payload.append('email', document.getElementById('email').value);
-  payload.append('domain', document.getElementById('domain').value);
-  payload.append('message', document.getElementById('message').value);
-
-  try {
-    await fetch('https://webhook.appse.ai/webhooks/test/7fbf8d6c-28fd-4cd9-a9a5-9c42337dfea6', {
-      method: 'POST',
-      mode: 'no-cors', // Bypasses browser CORS restrictions
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
-      body: payload
-    });
-
-    // In no-cors mode, the browser treats the response as opaque, so assume success if no thrown network error
-    msg.innerText = "Request received! We'll be in touch shortly.";
-    msg.style.color = "#4caf50";
-    msg.style.display = "block";
-    this.reset();
-  } catch (error) {
-    msg.innerText = "Something went wrong. Please try again.";
-    msg.style.color = "#f44336";
-    msg.style.display = "block";
-  } finally {
-    btn.innerText = 'Request Demo';
-    btn.disabled = false;
-  }
-});
+    // Global variable to track submission state
+    var submitted = false;
   </script>
 
 </body>
